@@ -1,8 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, formatNumber, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { close } from 'ionicons/icons';
+import {
+  calendarOutline,
+  documentTextOutline,
+  funnelOutline,
+  receiptOutline,
+  timeOutline
+} from 'ionicons/icons';
 import { ReportService } from 'src/app/services/report.service';
 import {
   IonContent,
@@ -15,9 +22,11 @@ import {
   IonList,
   IonItem,
   IonButton,
+  IonIcon,
   IonLabel,
-  ModalController,
-  LoadingController,
+  IonRefresher,
+  IonRefresherContent,
+  IonSkeletonText
 } from '@ionic/angular/standalone';
 
 @Component({
@@ -26,6 +35,10 @@ import {
   styleUrls: ['./report.page.scss'],
   standalone: true,
   imports: [
+    IonSkeletonText,
+    IonRefresherContent,
+    IonRefresher,
+    IonIcon,
     IonLabel,
     IonInput,
     IonContent,
@@ -43,59 +56,98 @@ import {
 })
 export class ReportPage implements OnInit {
 
-  reports: any = [];
+  reports: any[] = [];
 
   fullDate: string = '';
+  formattedDateLabel: string = '';
   trxTotalAmount: number = 0;
 
-  loading: any;
+  isLoading: boolean = false;
 
   constructor(
-    private loadingCtrl: LoadingController,
+    private router: Router,
     private reportService: ReportService,
   ) {
-    addIcons({ close })
+    addIcons({
+      calendarOutline,
+      documentTextOutline,
+      funnelOutline,
+      receiptOutline,
+      timeOutline
+    });
   }
 
   ngOnInit() {
     const date = new Date();
     this.fullDate = formatDate(date, 'yyyy-MM-dd', 'en-US');
+    this.updateDateLabel();
     this.getReports();
   }
 
-  getReports() {
-    this.showLoading();
+  updateDateLabel() {
+    if (!this.fullDate) {
+      this.formattedDateLabel = '';
+      return;
+    }
+
+    const parts = this.fullDate.split('-').map((p) => parseInt(p, 10));
+    if (parts.length === 3 && !parts.some(isNaN)) {
+      const parsed = new Date(parts[0], parts[1] - 1, parts[2]);
+      this.formattedDateLabel = new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(parsed);
+    } else {
+      this.formattedDateLabel = this.fullDate;
+    }
+  }
+
+  getReports(event?: any) {
+    this.updateDateLabel();
+
+    if (!event) {
+      this.isLoading = true;
+    }
+
     this.reportService.all(this.fullDate)
-      .subscribe((response) => {
-        this.hideLoading();
-        this.reports = response.data.data;
-        this.calculateTotalAmount(response.data.data);
+      .subscribe({
+        next: (response) => {
+          const data = Array.isArray(response.data?.data) ? response.data.data : [];
+          this.reports = data;
+          this.calculateTotalAmount(data);
+          this.isLoading = false;
+          event?.target?.complete();
+        },
+        error: () => {
+          this.reports = [];
+          this.trxTotalAmount = 0;
+          this.isLoading = false;
+          event?.target?.complete();
+        }
       });
   }
 
-  calculateTotalAmount(data: any) {
+  handleRefresh(event: any) {
+    this.getReports(event);
+  }
+
+  calculateTotalAmount(data: any[]) {
     let sum = 0;
     for (let i = 0; i < data.length; i++) {
       if (data[i]) {
-        sum += parseInt(data[i].trxTotal || '0');
+        sum += parseInt(data[i].trxTotal || '0', 10);
       }
     }
     this.trxTotalAmount = sum;
   }
 
+  openPaymentSuccess(id: string) {
+    this.router.navigate(['/payment-success', id]);
+  }
+
   trackItems(index: number, itemObject: any) {
     return itemObject.id;
-  }
-
-  async showLoading() {
-    this.loading = await this.loadingCtrl.create({
-      mode: 'ios'
-    });
-    this.loading.present();
-  }
-
-  hideLoading() {
-    this.loading.dismiss();
   }
 
   formatNumber(value: number): string {
@@ -103,7 +155,7 @@ export class ReportPage implements OnInit {
   }
 
   formatNumberFromString(value: string): string {
-    return formatNumber(parseInt(value), 'en-US');
+    return formatNumber(parseInt(value || '0', 10), 'en-US');
   }
 
 }

@@ -1,24 +1,199 @@
-ion-toolbar {
-  --background: #00205c;
-  --color: white;
-  --min-height: 60px;
+.customer-hero {
+  margin-bottom: 18px;
+}
+
+.sr-badge {
+  margin-top: 6px;
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+
+  h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+  }
+}
+
+.select-all-btn {
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #3ea6e1;
+}
+
+.bills-list {
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+
+  ion-item {
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+    transition: background-color 0.15s ease;
+  }
+}
+
+.bill-selected {
+  --background: #f0f9ff;
+}
+
+.bill-checkbox-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bill-period {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.bill-usage {
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+.bill-total {
+  font-size: 14px;
+  color: #00205c;
+  flex: 0 0 auto;
+}
+
+.empty-card .empty-icon {
+  background: #e9f7ef;
+  color: #16a34a;
+  font-size: 28px;
+}
+
+.checkout-footer {
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  padding: 12px 16px calc(12px + var(--ion-safe-area-bottom, 0px)) 16px;
+}
+
+.footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.footer-total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.footer-label {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.footer-value {
+  font-size: 17px;
+  font-weight: 700;
+  color: #00205c;
 }
 
 ion-button {
+  --border-radius: 10px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.btn-pay,
+.btn-confirm-pay {
   --background: #3ea6e1;
   --background-hover: #2b97d5;
   --background-activated: #2b97d5;
   --background-focused: #2b97d5;
-  --border-radius: 10px;
-  margin-left: 0;
-  margin-right: 0;
 }
 
-.list-md {
-  border-radius: 10px;
+.btn-pay {
+  min-width: 130px;
+}
+
+.modal-content {
+  --background: #ffffff;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: 4px;
+  margin-bottom: 16px;
+
+  h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .modal-subtitle {
+    margin: 3px 0 0 0;
+    font-size: 12px;
+    color: #6b7280;
+  }
+}
+
+.confirm-card {
+  background: #f6f8fc;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.confirm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 10px;
+  font-size: 13.5px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
 }
 
-.payment-amount {
-  font-size: 18px;
+.confirm-label {
+  color: #6b7280;
+}
+
+.confirm-value {
+  color: #111827;
+  font-weight: 500;
+}
+
+.confirm-divider {
+  border-top: 1px dashed #d1d5db;
+  margin: 12px 0;
+}
+
+.confirm-row-total {
+  .confirm-label,
+  .confirm-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #00205c;
+  }
 }

@@ -3,15 +3,23 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Device } from '@capacitor/device';
-import { ToastController, LoadingController } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  arrowForwardOutline,
+  lockClosedOutline,
+  personOutline,
+  water
+} from 'ionicons/icons';
 import { AuthService } from 'src/app/services/auth.service';
 import { environment } from 'src/environments/environment';
 import {
   IonContent,
   IonInput,
-  IonList,
-  IonItem,
+  IonInputPasswordToggle,
   IonButton,
+  IonIcon,
+  ToastController,
+  LoadingController
 } from '@ionic/angular/standalone';
 
 @Component({
@@ -20,10 +28,10 @@ import {
   styleUrls: ['./login.page.scss'],
   standalone: true,
   imports: [
+    IonIcon,
+    IonInputPasswordToggle,
     IonContent,
     IonInput,
-    IonList,
-    IonItem,
     IonButton,
     CommonModule,
     FormsModule
@@ -32,6 +40,7 @@ import {
 export class LoginPage implements OnInit {
 
   appVersion: string = '';
+  clientName: string = environment.clientName;
 
   username: string = '';
   password: string = '';
@@ -45,36 +54,56 @@ export class LoginPage implements OnInit {
     private loadingCtrl: LoadingController,
     private authService: AuthService
   ) {
+    addIcons({
+      arrowForwardOutline,
+      lockClosedOutline,
+      personOutline,
+      water
+    });
+
     if (this.authService.isAuthenticated) {
       this.router.navigate(['/home']);
     }
   }
 
-  ngOnInit() {
+  async ngOnInit() {
     this.getDeviceId();
     this.getVersion();
+    if (await this.authService.authenticated()) {
+      this.router.navigate(['/home']);
+    }
   }
 
-  login() {
-    this.showLoading();
+  async login() {
+    const trimmedUsername = this.username.trim();
+    if (!trimmedUsername || !this.password) {
+      await this.presentToast('Username dan kata sandi wajib diisi.');
+      return;
+    }
+
+    await this.showLoading();
     let data = {
-      username: this.username,
+      username: trimmedUsername,
       password: this.password,
       deviceId: this.deviceId
     };
     this.authService.login(data)
-      .subscribe((response) => {
-        this.hideLoading();
-        if (response.status == 200) {
-          this.authService.storeAuthentication(response.data.data);
-          this.router.navigate(['/home']);
-        }
-        else if (response.status == 401) {
-          let token = response.data.data.token;
-          this.router.navigate(['/register'], { queryParams: { token: token } });
-        }
-        else {
-          this.presentToast(response.data.responseMessage);
+      .subscribe({
+        next: async (response) => {
+          await this.hideLoading();
+          if (response.status == 200) {
+            this.authService.storeAuthentication(response.data.data);
+            this.router.navigate(['/home']);
+          } else if (response.status == 401) {
+            let token = response.data.data.token;
+            this.router.navigate(['/register'], { queryParams: { token: token } });
+          } else {
+            await this.presentToast(response.data?.responseMessage || 'Login gagal.');
+          }
+        },
+        error: async () => {
+          await this.hideLoading();
+          await this.presentToast('Terjadi kesalahan jaringan. Silakan coba lagi.');
         }
       });
   }
@@ -97,11 +126,14 @@ export class LoginPage implements OnInit {
     this.loading = await this.loadingCtrl.create({
       mode: 'ios'
     });
-    this.loading.present();
+    await this.loading.present();
   }
 
-  hideLoading() {
-    this.loading.dismiss();
+  async hideLoading() {
+    if (this.loading) {
+      await this.loading.dismiss();
+      this.loading = undefined;
+    }
   }
 
   getVersion() {

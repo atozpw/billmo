@@ -1,10 +1,158 @@
-ion-toolbar {
-  --background: #00205c;
-  --color: white;
-  --min-height: 60px;
+.hero-card {
+  background: linear-gradient(135deg, #00205c 0%, #0d3b86 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  box-shadow: 0 8px 20px rgba(0, 32, 92, 0.16);
 }
 
-.list-md {
-  border-radius: 10px;
-  margin-bottom: 10px;
+.hero-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.hero-text {
+  h2 {
+    margin: 0 0 4px 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
+.section-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+
+.printer-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.printer-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.printer-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #f0f5ff;
+  color: #00205c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.printer-icon-active {
+  background: #e8f5fc;
+  color: #3ea6e1;
+}
+
+.printer-info {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0 0 2px 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  p {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.status-pill {
+  padding: 4px 10px;
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.status-connected {
+  background: #e9f7ef;
+  color: #16a34a;
+}
+
+.device-box {
+  background: #f6f8fc;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.device-label {
+  font-size: 11px;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.device-value {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #111827;
+  word-break: break-all;
+}
+
+.printer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+ion-button {
+  --border-radius: 12px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.btn-scan {
+  --background: #3ea6e1;
+  --background-hover: #2b97d5;
+  --background-activated: #2b97d5;
+  --background-focused: #2b97d5;
+}
+
+.btn-reset {
+  --border-width: 1px;
 }

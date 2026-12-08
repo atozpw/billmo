@@ -1,20 +1,53 @@
-<ion-content>
-  <div class="container">
-    <h2 class="ion-text-center">Billing {{ appVersion }}</h2>
-    <ion-list lines="none">
-      <ion-item>
-        <ion-input type="text" aria-label="Username" placeholder="Username" class="custom" mode="ios"
-          [(ngModel)]="username"></ion-input>
-      </ion-item>
-      <ion-item>
-        <ion-input type="password" aria-label="Kata Sandi" placeholder="Kata Sandi" class="custom" mode="ios"
-          [(ngModel)]="password"></ion-input>
-      </ion-item>
-    </ion-list>
-    <div class="button-container">
-      <ion-button expand="block" mode="ios" (click)="login()">
-        Login
-      </ion-button>
+<ion-content class="login-content">
+  <div class="login-shell">
+    <div class="login-main">
+      <div class="brand-header">
+        <div class="brand-logo">
+          <ion-icon name="water"></ion-icon>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Billing Mobile</span>
+          <span class="brand-version">{{ appVersion }}</span>
+        </div>
+      </div>
+
+      <div class="intro-block">
+        <h1>Selamat Datang</h1>
+        <p>Masuk ke akun Anda untuk mengakses layanan {{ clientName }}.</p>
+      </div>
+
+      <div class="form-section">
+        <div class="form-group">
+          <label class="field-label">Username</label>
+          <div class="input-wrapper">
+            <ion-icon name="person-outline" class="input-icon"></ion-icon>
+            <ion-input type="text" aria-label="Username" placeholder="Ketik username" class="custom" mode="ios"
+              autocomplete="username" enterkeyhint="next" [clearInput]="true" [(ngModel)]="username">
+            </ion-input>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">Kata Sandi</label>
+          <div class="input-wrapper">
+            <ion-icon name="lock-closed-outline" class="input-icon"></ion-icon>
+            <ion-input type="password" aria-label="Kata Sandi" placeholder="Ketik kata sandi" class="custom" mode="ios"
+              autocomplete="current-password" enterkeyhint="done" [(ngModel)]="password" (keyup.enter)="login()">
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            </ion-input>
+          </div>
+        </div>
+
+        <ion-button expand="block" mode="ios" class="btn-login" [disabled]="!username.trim() || !password"
+          (click)="login()">
+          Masuk
+          <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      <span class="version-text">Billing Mobile {{ appVersion }}</span>
     </div>
   </div>
 </ion-content>

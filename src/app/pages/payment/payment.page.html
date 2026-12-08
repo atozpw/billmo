@@ -7,13 +7,64 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" color="light">
-  <div class="card">
-    <ion-input inputmode="numeric" [(ngModel)]="customerId" class="custom" aria-label="Nomor Pelanggan"
-      placeholder="Ketik Nomor Pelanggan" [clearInput]="true">
-    </ion-input>
-    <ion-button class="mt-10" expand="block" mode="ios" (click)="search()">
-      Cek Tagihan
-    </ion-button>
+<ion-content class="payment-content" color="light">
+  <div class="page-container ion-padding">
+    <div class="hero-card">
+      <div class="hero-icon">
+        <ion-icon name="wallet-outline"></ion-icon>
+      </div>
+      <div class="hero-text">
+        <h2>Pembayaran Tagihan</h2>
+        <p>Masukkan nomor pelanggan (No. SR) untuk mengecek dan memproses pembayaran tagihan air.</p>
+      </div>
+    </div>
+
+    <div class="payment-card">
+      <div class="label-row">
+        <label class="input-label">Nomor Pelanggan (No. SR)</label>
+        <button type="button" class="paste-btn" (click)="pasteCustomerId()">
+          <ion-icon name="clipboard-outline"></ion-icon>
+          <span>Tempel</span>
+        </button>
+      </div>
+      <div class="input-wrapper">
+        <ion-icon name="keypad-outline" class="input-icon"></ion-icon>
+        <ion-input inputmode="numeric" [(ngModel)]="customerId" class="custom" aria-label="Nomor Pelanggan"
+          placeholder="Ketik Nomor Pelanggan" enterkeyhint="search" [clearInput]="true"
+          (keyup.enter)="search()">
+        </ion-input>
+      </div>
+      <ion-button class="btn-check" expand="block" mode="ios" [disabled]="!customerId.trim()" (click)="search()">
+        <ion-icon slot="start" name="search-outline"></ion-icon>
+        Cek Tagihan
+      </ion-button>
+    </div>
+
+    @if (recentCustomerIds.length > 0) {
+    <div class="section-header">
+      <h3>Pengecekan Terakhir</h3>
+      <button type="button" class="clear-btn" (click)="clearRecentCustomerIds()">
+        <ion-icon name="trash-outline"></ion-icon>
+        <span>Hapus</span>
+      </button>
+    </div>
+    <div class="recent-chips">
+      <button type="button" class="recent-chip" *ngFor="let id of recentCustomerIds" (click)="selectRecentId(id)">
+        <ion-icon name="time-outline"></ion-icon>
+        <span>{{ id }}</span>
+      </button>
+    </div>
+    }
+
+    <div class="helper-card" (click)="goToCustomerSearch()">
+      <div class="helper-icon">
+        <ion-icon name="people-outline"></ion-icon>
+      </div>
+      <div class="helper-text">
+        <h4>Lupa nomor pelanggan?</h4>
+        <p>Cari pelanggan berdasarkan nama di menu Info Pelanggan</p>
+      </div>
+      <ion-icon name="chevron-forward-outline" class="helper-arrow"></ion-icon>
+    </div>
   </div>
 </ion-content>

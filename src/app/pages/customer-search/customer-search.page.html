@@ -7,14 +7,74 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" color="light">
-  <ion-list>
-    <ion-item *ngFor="let customer of customers; trackBy:trackItems; index as i" button detail="true"
-      (click)="findCustomer(customer.id)" [lines]="customers.length - 1 === i ? 'none' : ''">
-      <ion-label>
-        <h3>{{ customer.id }} &bull; {{ customer.name }}</h3>
-        <p>{{ customer.address }}</p>
-      </ion-label>
-    </ion-item>
-  </ion-list>
+<ion-content class="search-content" color="light">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-container ion-padding">
+    <div class="search-bar-card">
+      <div class="input-wrapper">
+        <ion-icon name="search-outline" class="input-icon"></ion-icon>
+        <ion-input type="text" [(ngModel)]="search" class="custom" aria-label="Cari Pelanggan"
+          placeholder="Ketik Nomor / Nama Pelanggan" enterkeyhint="search" [clearInput]="true"
+          (keyup.enter)="onSearch()">
+        </ion-input>
+      </div>
+      <ion-button mode="ios" class="btn-search" [disabled]="!search.trim()" (click)="onSearch()">
+        Cari
+      </ion-button>
+    </div>
+
+    <div class="result-meta">
+      <span class="meta-query">
+        Hasil untuk <strong>"{{ lastQuery }}"</strong>
+      </span>
+      @if (!isLoading) {
+      <span class="count-pill">{{ customers.length }} ditemukan</span>
+      }
+    </div>
+
+    @if (isLoading) {
+    <ion-list class="result-list">
+      <ion-item *ngFor="let i of [1, 2, 3, 4]; let last = last" [lines]="last ? 'none' : ''">
+        <div slot="start" class="customer-avatar">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <h3><ion-skeleton-text [animated]="true" style="width: 55%; height: 15px;"></ion-skeleton-text></h3>
+          <p><ion-skeleton-text [animated]="true" style="width: 30%; height: 12px; margin-top: 6px;"></ion-skeleton-text></p>
+          <p><ion-skeleton-text [animated]="true" style="width: 80%; height: 12px; margin-top: 6px;"></ion-skeleton-text></p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+    } @else if (customers.length > 0) {
+    <ion-list class="result-list">
+      <ion-item *ngFor="let customer of customers; trackBy: trackItems; index as i" button detail="true"
+        (click)="findCustomer(customer.id)" [lines]="customers.length - 1 === i ? 'none' : ''">
+        <div slot="start" class="customer-avatar">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <ion-label class="customer-label">
+          <div class="customer-top">
+            <h3 class="customer-name">{{ customer.name }}</h3>
+            <span class="customer-id-pill">{{ customer.id }}</span>
+          </div>
+          <p class="customer-address">
+            <ion-icon name="location-outline"></ion-icon>
+            <span>{{ customer.address || '-' }}</span>
+          </p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+    } @else {
+    <div class="empty-card ion-text-center">
+      <div class="empty-icon">
+        <ion-icon name="search-outline"></ion-icon>
+      </div>
+      <h4>Pelanggan Tidak Ditemukan</h4>
+      <p>Tidak ada pelanggan yang cocok dengan kata kunci <strong>"{{ lastQuery }}"</strong>. Coba periksa kembali nomor SR atau nama pelanggan.</p>
+    </div>
+    }
+  </div>
 </ion-content>

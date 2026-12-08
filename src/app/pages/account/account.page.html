@@ -7,35 +7,124 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" color="light">
-  <div class="card-avatar">
-    <ion-avatar>
-      <img alt="User Image" src="./assets/avatar.svg" />
-    </ion-avatar>
+<ion-content class="account-content" color="light">
+  <div class="page-container ion-padding">
+    <div class="profile-hero">
+      <div class="avatar-ring">
+        <ion-avatar>
+          <img alt="User Image" src="./assets/avatar.svg" />
+        </ion-avatar>
+      </div>
+      @if (isLoadingProfile) {
+      <ion-skeleton-text [animated]="true" class="hero-skeleton" style="width: 55%; height: 20px;"></ion-skeleton-text>
+      <ion-skeleton-text [animated]="true" class="hero-skeleton" style="width: 40%; height: 14px; margin-top: 8px;"></ion-skeleton-text>
+      } @else {
+      <h2 class="profile-name">{{ profile?.name || '-' }}</h2>
+      <div class="profile-badges">
+        <span class="hero-pill">
+          <ion-icon name="id-card-outline"></ion-icon>
+          ID: {{ profile?.id || '-' }}
+        </span>
+        <span class="hero-pill">
+          <ion-icon name="business-outline"></ion-icon>
+          Unit: {{ profile?.kopel || '-' }}
+        </span>
+      </div>
+      }
+    </div>
+
+    <div class="section-label">Informasi Perangkat</div>
+    <ion-list class="menu-list">
+      <ion-item lines="full">
+        <div slot="start" class="item-icon item-icon-navy">
+          <ion-icon name="phone-portrait-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <p class="item-caption">Device ID</p>
+          <h3 class="item-value device-id">{{ deviceId || '-' }}</h3>
+        </ion-label>
+        <button slot="end" type="button" class="copy-btn" (click)="copyDeviceId()" aria-label="Salin Device ID">
+          <ion-icon name="copy-outline"></ion-icon>
+        </button>
+      </ion-item>
+      <ion-item lines="none">
+        <div slot="start" class="item-icon item-icon-navy">
+          <ion-icon name="information-circle-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <p class="item-caption">Versi Aplikasi</p>
+          <h3 class="item-value">Billing {{ appVersion }}</h3>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <div class="section-label">Keamanan</div>
+    <ion-list class="menu-list">
+      <ion-item button id="openModalChangePassword" detail="true" lines="none">
+        <div slot="start" class="item-icon item-icon-blue">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <h3 class="item-title">Ganti Password</h3>
+          <p class="item-subtitle">Perbarui kata sandi akun Anda</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <ion-button expand="block" mode="ios" color="danger" class="btn-logout" (click)="logout()">
+      <ion-icon slot="start" name="log-out-outline"></ion-icon>
+      Logout
+    </ion-button>
   </div>
-  <ion-list>
-    <ion-item>
-      <ion-label>ID</ion-label>
-      <ion-label slot="end">{{ profile?.id }}</ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-label>Nama</ion-label>
-      <ion-label slot="end">{{ profile?.name }}</ion-label>
-    </ion-item>
-    <ion-item lines="none">
-      <ion-label>Unit</ion-label>
-      <ion-label slot="end">{{ profile?.kopel }}</ion-label>
-    </ion-item>
-  </ion-list>
-  <ion-list>
-    <ion-item>
-      <ion-label>Device ID</ion-label>
-    </ion-item>
-    <ion-item lines="none">
-      <ion-label>{{ deviceId }}</ion-label>
-    </ion-item>
-  </ion-list>
-  <ion-button expand="block" mode="ios" color="danger" class="button-custom" (click)="logout()">
-    Logout
-  </ion-button>
+
+  <ion-modal #modal trigger="openModalChangePassword" [initialBreakpoint]="0.68" [breakpoints]="[0, 0.68, 0.88]"
+    (didDismiss)="resetPasswordForm()">
+    <ng-template>
+      <ion-content class="ion-padding modal-content">
+        <div class="modal-header">
+          <div>
+            <h3>Ganti Password</h3>
+            <p>Masukkan password saat ini dan password baru Anda.</p>
+          </div>
+          <button type="button" class="close-btn" (click)="closePasswordModal()" aria-label="Tutup">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">Password Saat Ini</label>
+          <div class="input-wrapper">
+            <ion-input type="password" [(ngModel)]="currentPassword" class="custom" aria-label="Password Saat Ini"
+              placeholder="Masukkan password saat ini">
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            </ion-input>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">Password Baru</label>
+          <div class="input-wrapper">
+            <ion-input type="password" [(ngModel)]="newPassword" class="custom" aria-label="Password Baru"
+              placeholder="Masukkan password baru">
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            </ion-input>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">Konfirmasi Password Baru</label>
+          <div class="input-wrapper">
+            <ion-input type="password" [(ngModel)]="confirmationPassword" class="custom"
+              aria-label="Konfirmasi Password Baru" placeholder="Ulangi password baru">
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            </ion-input>
+          </div>
+        </div>
+
+        <ion-button expand="block" mode="ios" class="btn-save" (click)="changePassword()">
+          Simpan Password
+        </ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>

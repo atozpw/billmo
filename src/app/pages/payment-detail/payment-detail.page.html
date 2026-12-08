@@ -7,140 +7,173 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" color="light">
-  <ion-list>
-    <ion-item>
-      <ion-label>
-        <strong>Data Pelanggan</strong>
-      </ion-label>
-    </ion-item>
-    <ion-item>
+<ion-content class="detail-content" color="light">
+  <div class="page-container ion-padding">
+    <div class="customer-hero">
       @if (customer) {
-      <ion-label>Nomor</ion-label>
-      <ion-label slot="end">{{ customer.id }}</ion-label>
+      <div class="hero-header">
+        <div class="avatar-circle">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <div class="hero-identity">
+          <div class="name-row">
+            <h2>{{ customer.name }}</h2>
+            @if (customer.status) {
+            <span class="status-pill" [class.status-active]="isStatusActive(customer.status)">
+              {{ customer.status }}
+            </span>
+            }
+          </div>
+          <span class="sr-badge">No. SR: {{ customer.id }}</span>
+        </div>
+      </div>
+
+      <div class="hero-meta">
+        <div class="meta-item">
+          <ion-icon name="pricetag-outline"></ion-icon>
+          <div>
+            <span class="meta-label">Golongan</span>
+            <span class="meta-value">{{ customer.group }}</span>
+          </div>
+        </div>
+        <div class="meta-item">
+          <ion-icon name="location-outline"></ion-icon>
+          <div>
+            <span class="meta-label">Alamat</span>
+            <span class="meta-value">{{ customer.address }}</span>
+          </div>
+        </div>
+      </div>
       } @else {
-      <ion-label>
-        <ion-skeleton-text [animated]="true" style="width: 100%;"></ion-skeleton-text>
-      </ion-label>
+      <div class="hero-header">
+        <div class="avatar-circle">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <div class="hero-identity">
+          <ion-skeleton-text [animated]="true" class="hero-skeleton"
+            style="width: 70%; height: 18px;"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" class="hero-skeleton"
+            style="width: 45%; height: 14px; margin-top: 6px;"></ion-skeleton-text>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <ion-skeleton-text [animated]="true" class="hero-skeleton"
+          style="width: 50%; height: 14px;"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" class="hero-skeleton"
+          style="width: 85%; height: 14px;"></ion-skeleton-text>
+      </div>
       }
-    </ion-item>
-    <ion-item>
-      @if (customer) {
-      <ion-label>Nama</ion-label>
-      <ion-label slot="end">{{ customer.name }}</ion-label>
-      } @else {
-      <ion-label>
-        <ion-skeleton-text [animated]="true" style="width: 100%;"></ion-skeleton-text>
-      </ion-label>
+    </div>
+
+    <div class="section-header">
+      <h3>Pilih Tagihan</h3>
+      @if (bills && bills.length > 0) {
+      <button type="button" class="select-all-btn" (click)="toggleSelectAll()">
+        {{ isAllSelected ? 'Batal Pilih' : 'Pilih Semua' }}
+      </button>
       }
-    </ion-item>
-    <ion-item>
-      @if (customer) {
-      <ion-label>Alamat</ion-label>
-      @if (customer.address.length > 25) {
-      <ion-label slot="end">{{ customer.address | slice:0:25 }}...</ion-label>
-      } @else {
-      <ion-label slot="end">{{ customer.address }}</ion-label>
-      }
-      } @else {
-      <ion-label>
-        <ion-skeleton-text [animated]="true" style="width: 100%;"></ion-skeleton-text>
-      </ion-label>
-      }
-    </ion-item>
-    <ion-item>
-      @if (customer) {
-      <ion-label>Golongan</ion-label>
-      <ion-label slot="end">{{ customer.group }}</ion-label>
-      } @else {
-      <ion-label>
-        <ion-skeleton-text [animated]="true" style="width: 100%;"></ion-skeleton-text>
-      </ion-label>
-      }
-    </ion-item>
-    <ion-item lines="none">
-      @if (customer) {
-      <ion-label>Status</ion-label>
-      <ion-label slot="end">{{ customer.status }}</ion-label>
-      } @else {
-      <ion-label>
-        <ion-skeleton-text [animated]="true" style="width: 100%;"></ion-skeleton-text>
-      </ion-label>
-      }
-    </ion-item>
-  </ion-list>
-  <ion-list>
-    <ion-item>
-      <ion-label>
-        <strong>Data Tagihan</strong>
-      </ion-label>
-    </ion-item>
+    </div>
+
     @if (bills) {
     @if (bills.length > 0) {
-    <ion-item *ngFor="let bill of bills; trackBy:trackItems; index as i" [lines]="bills.length - 1 === i ? 'none' : ''">
-      <ion-checkbox labelPlacement="end" justify="start" mode="ios" [(ngModel)]="billChecked[i]"
-        (ionChange)="changeChecked(i)">
-        {{ bill.month }} {{ bill.year }}
-      </ion-checkbox>
-      <ion-label slot="end"><strong>{{ formatNumberFromString(bill.total) }}</strong></ion-label>
-    </ion-item>
+    <ion-list class="bills-list">
+      <ion-item *ngFor="let bill of bills; trackBy: trackItems; index as i" [class.bill-selected]="billChecked[i]"
+        [lines]="bills.length - 1 === i ? 'none' : ''">
+        <ion-checkbox labelPlacement="end" justify="start" mode="ios" [(ngModel)]="billChecked[i]"
+          (ionChange)="changeChecked(i)">
+          <div class="bill-checkbox-label">
+            <span class="bill-period">{{ bill.month }} {{ bill.year }}</span>
+            @if (bill.waterUsage) {
+            <span class="bill-usage">Pemakaian {{ bill.waterUsage }} m3</span>
+            }
+          </div>
+        </ion-checkbox>
+        <ion-label slot="end" class="bill-total">
+          <strong>Rp {{ formatNumberFromString(bill.total) }}</strong>
+        </ion-label>
+      </ion-item>
+    </ion-list>
     } @else {
-    <ion-item lines="none">
-      <ion-label>Tidak ada tagihan</ion-label>
-    </ion-item>
+    <div class="empty-card ion-text-center">
+      <div class="empty-icon">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+      </div>
+      <h4>Tidak Ada Tagihan</h4>
+      <p>Semua tagihan pelanggan ini sudah lunas.</p>
+    </div>
     }
     } @else {
-    <ion-item lines="none">
-      <ion-label>
-        <ion-skeleton-text [animated]="true" style="width: 100%;"></ion-skeleton-text>
-      </ion-label>
-    </ion-item>
+    <ion-list class="bills-list">
+      <ion-item *ngFor="let i of [1, 2, 3]; let last = last" [lines]="last ? 'none' : ''">
+        <ion-label>
+          <h3><ion-skeleton-text [animated]="true" style="width: 50%; height: 15px;"></ion-skeleton-text></h3>
+          <p><ion-skeleton-text [animated]="true"
+              style="width: 30%; height: 12px; margin-top: 6px;"></ion-skeleton-text></p>
+        </ion-label>
+        <ion-label slot="end" style="max-width: 90px;">
+          <ion-skeleton-text [animated]="true" style="width: 100%; height: 15px;"></ion-skeleton-text>
+        </ion-label>
+      </ion-item>
+    </ion-list>
     }
-  </ion-list>
-  @if (billTotal > 0) {
-  <ion-list lines="none">
-    <ion-item>
-      <ion-label><strong>Total Tagihan</strong></ion-label>
-      <ion-label slot="end" class="payment-amount"><strong>{{ formatNumber(billTotal) }}</strong></ion-label>
-    </ion-item>
-  </ion-list>
-  <ion-button id="openModalPayment" class="ion-margin-top" expand="block" mode="ios">
-    Bayar
-  </ion-button>
-  <ion-modal #modal trigger="openModalPayment" [initialBreakpoint]="0.5" [breakpoints]="[0, 0.5]">
+  </div>
+
+  <ion-modal #modal [initialBreakpoint]="0.55" [breakpoints]="[0, 0.55, 0.75]">
     <ng-template>
-      <ion-content class="ion-padding" color="light">
-        <ion-list>
-          <ion-item>
-            <ion-label>
-              Total Tagihan
-            </ion-label>
-            <ion-label slot="end">
-              {{ formatNumber(billTotal) }}
-            </ion-label>
-          </ion-item>
-          <ion-item>
-            <ion-label>
-              Biaya Layanan
-            </ion-label>
-            <ion-label slot="end">
-              {{ formatNumber(clientFee) }}
-            </ion-label>
-          </ion-item>
-          <ion-item lines="none">
-            <ion-label>
-              <strong>Total Bayar</strong>
-            </ion-label>
-            <ion-label slot="end">
-              <strong>{{ formatNumber(paymentTotal) }}</strong>
-            </ion-label>
-          </ion-item>
-        </ion-list>
-        <ion-button class="ion-margin-top" expand="block" mode="ios" (click)="storePayment()">
-          Bayar
+      <ion-content class="ion-padding modal-content">
+        <div class="modal-header">
+          <div>
+            <h3>Konfirmasi Pembayaran</h3>
+            @if (customer) {
+            <p class="modal-subtitle">{{ customer.id }} &bull; {{ customer.name }}</p>
+            }
+          </div>
+          <button type="button" class="close-btn" (click)="closeConfirmModal()" aria-label="Tutup">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+
+        <div class="confirm-card">
+          <div class="confirm-row">
+            <span class="confirm-label">Jumlah Rekening</span>
+            <span class="confirm-value">{{ selectedBillCount }} rekening</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-label">Total Tagihan</span>
+            <span class="confirm-value">Rp {{ formatNumber(billTotal) }}</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-label">Biaya Layanan</span>
+            <span class="confirm-value">Rp {{ formatNumber(clientFee) }}</span>
+          </div>
+          <div class="confirm-divider"></div>
+          <div class="confirm-row confirm-row-total">
+            <span class="confirm-label">Total Bayar</span>
+            <span class="confirm-value">Rp {{ formatNumber(paymentTotal) }}</span>
+          </div>
+        </div>
+
+        <ion-button expand="block" mode="ios" class="btn-confirm-pay" [disabled]="isSubmitting"
+          (click)="storePayment()">
+          <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+          Bayar Sekarang
         </ion-button>
       </ion-content>
     </ng-template>
   </ion-modal>
-  }
 </ion-content>
+
+@if (billTotal > 0) {
+<ion-footer class="ion-no-border checkout-footer">
+  <div class="footer-bar">
+    <div class="footer-total">
+      <span class="footer-label">Total ({{ selectedBillCount }} rekening)</span>
+      <strong class="footer-value">Rp {{ formatNumber(billTotal) }}</strong>
+    </div>
+    <ion-button mode="ios" class="btn-pay" (click)="openConfirmModal()">
+      <ion-icon slot="start" name="wallet-outline"></ion-icon>
+      Bayar
+    </ion-button>
+  </div>
+</ion-footer>
+}

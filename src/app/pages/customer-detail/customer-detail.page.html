@@ -7,64 +7,146 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" color="light">
-  <ion-list>
-    <ion-item>
-      <ion-label>
-        <strong>Data Pelanggan</strong>
-      </ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-label>Nomor</ion-label>
-      <ion-label slot="end">
-        {{ customer?.id }} <a (click)="copyCustomerId()"><ion-icon name="copy"></ion-icon></a>
-      </ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-label>Nama</ion-label>
-      <ion-label slot="end">{{ customer?.name }}</ion-label>
-    </ion-item>
-    <ion-item>
-      <ion-label>Alamat</ion-label>
-      @if (customer && customer.address.length > 25) {
-      <ion-label slot="end">{{ customer.address | slice:0:25 }}...</ion-label>
+<ion-content color="light" class="detail-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-container ion-padding">
+    <div class="customer-hero">
+      @if (isLoadingCustomer) {
+      <div class="hero-header">
+        <div class="avatar-circle">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <div class="hero-identity">
+          <ion-skeleton-text [animated]="true" class="hero-skeleton"
+            style="width: 70%; height: 18px;"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" class="hero-skeleton"
+            style="width: 45%; height: 14px; margin-top: 6px;"></ion-skeleton-text>
+        </div>
+      </div>
       } @else {
-      <ion-label slot="end">{{ customer?.address }}</ion-label>
+      <div class="hero-header">
+        <div class="avatar-circle">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <div class="hero-identity">
+          <div class="name-row">
+            <h2>{{ customer?.name || '-' }}</h2>
+            @if (customer?.status) {
+            <span class="status-pill" [class.status-active]="isStatusActive(customer?.status)">
+              {{ customer?.status }}
+            </span>
+            }
+          </div>
+          <button type="button" class="copy-chip" (click)="copyCustomerId()">
+            <span>No. SR: {{ customer?.id || customerId }}</span>
+            <ion-icon name="copy-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-meta">
+        <div class="meta-item">
+          <ion-icon name="pricetag-outline"></ion-icon>
+          <div>
+            <span class="meta-label">Golongan</span>
+            <span class="meta-value">{{ customer?.group || '-' }}</span>
+          </div>
+        </div>
+        <div class="meta-item">
+          <ion-icon name="location-outline"></ion-icon>
+          <div>
+            <span class="meta-label">Alamat</span>
+            <span class="meta-value">{{ customer?.address || '-' }}</span>
+          </div>
+        </div>
+      </div>
       }
-    </ion-item>
-    <ion-item>
-      <ion-label>Golongan</ion-label>
-      <ion-label slot="end">{{ customer?.group }}</ion-label>
-    </ion-item>
-    <ion-item lines="none">
-      <ion-label>Status</ion-label>
-      <ion-label slot="end">{{ customer?.status }}</ion-label>
-    </ion-item>
-  </ion-list>
-  <ion-list>
-    <ion-item>
-      <ion-label>
-        <strong>Data Tagihan</strong>
-      </ion-label>
-    </ion-item>
-    @if (bills && bills.length > 0) {
-    <ion-item *ngFor="let bill of bills; trackBy:trackItems; index as i" button detail="true" (click)="openModal()"
-      [lines]="bills.length - 1 === i ? 'none' : ''">
-      <ion-label>{{ bill.month }} {{ bill.year }}</ion-label>
-      <ion-label slot="end"><strong>{{ bill.total | formatCurrency }}</strong></ion-label>
-    </ion-item>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-left">
+        <span class="summary-label">Total Tagihan</span>
+        @if (isLoadingBills) {
+        <ion-skeleton-text [animated]="true"
+          style="width: 130px; height: 22px; border-radius: 6px; margin-top: 4px;"></ion-skeleton-text>
+        } @else {
+        <strong class="summary-amount">Rp {{ billAmount | formatCurrency }}</strong>
+        }
+      </div>
+      @if (!isLoadingBills) {
+      <span class="bill-count-pill" [class.pill-clear]="bills.length === 0">
+        @if (bills.length > 0) {
+        {{ bills.length }} Rekening
+        } @else {
+        Lunas
+        }
+      </span>
+      }
+    </div>
+
+    <div class="section-header">
+      <h3>Daftar Tagihan</h3>
+      @if (bills.length > 0) {
+      <span class="section-hint">Ketuk untuk detail</span>
+      }
+    </div>
+
+    @if (isLoadingBills) {
+    <ion-list class="bills-list">
+      <ion-item *ngFor="let i of [1, 2, 3]; let last = last" [lines]="last ? 'none' : ''">
+        <ion-label>
+          <h3><ion-skeleton-text [animated]="true" style="width: 45%;"></ion-skeleton-text></h3>
+          <p><ion-skeleton-text [animated]="true" style="width: 30%;"></ion-skeleton-text></p>
+        </ion-label>
+        <ion-label slot="end" style="max-width: 90px;">
+          <ion-skeleton-text [animated]="true" style="width: 100%;"></ion-skeleton-text>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+    } @else if (bills.length > 0) {
+    <ion-list class="bills-list">
+      <ion-item *ngFor="let bill of bills; trackBy: trackItems; index as i" button detail="true"
+        (click)="openModal(bill.id)" [lines]="bills.length - 1 === i ? 'none' : ''">
+        <div slot="start" class="bill-icon">
+          <ion-icon name="receipt-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <h3 class="bill-period">{{ bill.month }} {{ bill.year }}</h3>
+          @if (bill.waterUsage) {
+          <p class="bill-meta">Pemakaian {{ bill.waterUsage }} m3</p>
+          }
+        </ion-label>
+        <ion-label slot="end" class="bill-total">
+          <strong>Rp {{ bill.total | formatCurrency }}</strong>
+        </ion-label>
+      </ion-item>
+    </ion-list>
     } @else {
-    <ion-item lines="none">
-      <ion-label>Tidak ada tagihan</ion-label>
-    </ion-item>
+    <div class="empty-card ion-text-center">
+      <div class="empty-icon">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+      </div>
+      <h4>Tidak Ada Tagihan</h4>
+      <p>Semua tagihan pelanggan ini sudah lunas.</p>
+    </div>
     }
-  </ion-list>
-  @if (billAmount > 0) {
-  <ion-list lines="none">
-    <ion-item>
-      <ion-label><strong>Total Tagihan</strong></ion-label>
-      <ion-label slot="end" class="payment-amount"><strong>{{ billAmount | formatCurrency }}</strong></ion-label>
-    </ion-item>
-  </ion-list>
-  }
+  </div>
 </ion-content>
+
+@if (!isLoadingBills && billAmount > 0) {
+<ion-footer class="ion-no-border detail-footer">
+  <div class="footer-bar">
+    <div class="footer-total">
+      <span class="footer-label">Total Tagihan</span>
+      <strong class="footer-value">Rp {{ billAmount | formatCurrency }}</strong>
+    </div>
+    <ion-button mode="ios" class="btn-pay" (click)="goToPayment()">
+      <ion-icon slot="start" name="wallet-outline"></ion-icon>
+      Bayar
+    </ion-button>
+  </div>
+</ion-footer>
+}

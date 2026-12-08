@@ -1,16 +1,48 @@
-<ion-content>
-  <div class="container">
-    <h2 class="ion-text-center">Billing {{ appVersion }}</h2>
-    <ion-list lines="none">
-      <ion-item>
-        <ion-input [(ngModel)]="verificationCode" aria-label="Kode Verifikasi" placeholder="Kode Verifikasi"
-          class="custom" mode="ios"></ion-input>
-      </ion-item>
-    </ion-list>
-    <div class="button-container">
-      <ion-button expand="block" mode="ios" (click)="register()">
-        Register
-      </ion-button>
+<ion-content class="register-content">
+  <div class="register-shell">
+    <div class="register-main">
+      <div class="brand-header">
+        <div class="brand-logo">
+          <ion-icon name="water"></ion-icon>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Billing Mobile</span>
+          <span class="brand-version">{{ appVersion }}</span>
+        </div>
+      </div>
+
+      <div class="intro-block">
+        <h1>Verifikasi Perangkat</h1>
+        <p>Masukkan kode verifikasi untuk mendaftarkan perangkat Anda pada layanan {{ clientName }}.</p>
+      </div>
+
+      <div class="form-section">
+        <div class="form-group">
+          <label class="field-label">Kode Verifikasi</label>
+          <div class="input-wrapper">
+            <ion-icon name="key-outline" class="input-icon"></ion-icon>
+            <ion-input type="text" [(ngModel)]="verificationCode" aria-label="Kode Verifikasi"
+              placeholder="Ketik kode verifikasi" class="custom" mode="ios" enterkeyhint="done" [clearInput]="true"
+              (keyup.enter)="register()">
+            </ion-input>
+          </div>
+        </div>
+
+        <ion-button expand="block" mode="ios" class="btn-register" [disabled]="!verificationCode.trim()"
+          (click)="register()">
+          Verifikasi &amp; Daftar
+          <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+        </ion-button>
+
+        <button type="button" class="back-login-btn" (click)="backToLogin()">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+          <span>Kembali ke Halaman Login</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="register-footer">
+      <span class="version-text">Billing {{ appVersion }}</span>
     </div>
   </div>
 </ion-content>

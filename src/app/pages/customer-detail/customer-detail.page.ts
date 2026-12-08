@@ -4,28 +4,40 @@ import { FormsModule } from '@angular/forms';
 import { Clipboard } from '@capacitor/clipboard';
 import { Customer } from 'src/app/interfaces/customer';
 import { Bill } from 'src/app/interfaces/bill';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CustomerService } from 'src/app/services/customer.service';
 import { BillService } from 'src/app/services/bill.service';
 import { FormatCurrencyPipe } from 'src/app/pipes/format-currency.pipe';
-import { LoadingController } from '@ionic/angular';
 import { BillDetailComponent } from 'src/app/components/bill-detail/bill-detail.component';
 import {
   IonContent,
   IonHeader,
+  IonFooter,
   IonTitle,
   IonToolbar,
   IonBackButton,
   IonButtons,
+  IonButton,
   IonItem,
   IonLabel,
   IonList,
   IonIcon,
+  IonRefresher,
+  IonRefresherContent,
+  IonSkeletonText,
   ModalController,
   ToastController
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { copy } from 'ionicons/icons';
+import {
+  checkmarkCircleOutline,
+  copyOutline,
+  locationOutline,
+  personOutline,
+  pricetagOutline,
+  receiptOutline,
+  walletOutline
+} from 'ionicons/icons';
 
 @Component({
   selector: 'app-customer-detail',
@@ -34,6 +46,11 @@ import { copy } from 'ionicons/icons';
   standalone: true,
   imports: [
     FormatCurrencyPipe,
+    IonSkeletonText,
+    IonRefresherContent,
+    IonRefresher,
+    IonFooter,
+    IonButton,
     IonList,
     IonLabel,
     IonItem,
@@ -51,23 +68,31 @@ import { copy } from 'ionicons/icons';
 export class CustomerDetailPage implements OnInit {
 
   customer?: Customer;
-  bills?: Bill[];
+  bills: Bill[] = [];
 
   customerId: string;
   billAmount: number = 0;
-  isModalBillOpen = false;
 
-  loading: any;
+  isLoadingCustomer: boolean = false;
+  isLoadingBills: boolean = false;
 
   constructor(
+    private router: Router,
     private activatedRoute: ActivatedRoute,
     private customerService: CustomerService,
-    private loadingCtrl: LoadingController,
     private modalCtrl: ModalController,
     private toastCtrl: ToastController,
     private billService: BillService
   ) {
-    addIcons({ copy });
+    addIcons({
+      checkmarkCircleOutline,
+      copyOutline,
+      locationOutline,
+      personOutline,
+      pricetagOutline,
+      receiptOutline,
+      walletOutline
+    });
 
     this.customerId = this.activatedRoute.snapshot.paramMap.get('id') || '';
   }
@@ -77,51 +102,87 @@ export class CustomerDetailPage implements OnInit {
     this.getBills();
   }
 
-  async getCustomer() {
-    await this.showLoading();
-    this.customerService.find(this.customerId)
-      .subscribe((response) => {
-        this.hideLoading();
-        this.customer = response.data.data;
-      });
-  }
-
-  getBills() {
-    this.billService.all(this.customerId)
-      .subscribe((response) => {
-        this.bills = response.data.data;
-        this.calculateBillAmount(response.data.data);
-      });
-  }
-
-  calculateBillAmount(data: any) {
-    for (let i = 0; i < data.length; i++) {
-      this.billAmount += parseInt(data[i].total);
+  getCustomer(event?: any) {
+    if (!event) {
+      this.isLoadingCustomer = true;
     }
+
+    this.customerService.find(this.customerId)
+      .subscribe({
+        next: (response) => {
+          this.customer = response.data.data;
+          this.isLoadingCustomer = false;
+          this.completeRefresh(event);
+        },
+        error: () => {
+          this.isLoadingCustomer = false;
+          this.completeRefresh(event);
+        }
+      });
+  }
+
+  getBills(event?: any) {
+    if (!event) {
+      this.isLoadingBills = true;
+    }
+
+    this.billService.all(this.customerId)
+      .subscribe({
+        next: (response) => {
+          const data = Array.isArray(response.data?.data) ? response.data.data : [];
+          this.bills = data;
+          this.calculateBillAmount(data);
+          this.isLoadingBills = false;
+          this.completeRefresh(event);
+        },
+        error: () => {
+          this.isLoadingBills = false;
+          this.completeRefresh(event);
+        }
+      });
+  }
+
+  handleRefresh(event: any) {
+    this.getCustomer(event);
+    this.getBills(event);
+  }
+
+  completeRefresh(event?: any) {
+    if (event && !this.isLoadingCustomer && !this.isLoadingBills) {
+      event.target.complete();
+    }
+  }
+
+  calculateBillAmount(data: Bill[]) {
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) {
+      sum += parseInt(data[i].total || '0', 10);
+    }
+    this.billAmount = sum;
+  }
+
+  isStatusActive(status?: string): boolean {
+    return (status || '').toLowerCase() === 'aktif';
   }
 
   trackItems(index: number, itemObject: any) {
     return itemObject.id;
   }
 
-  async showLoading() {
-    this.loading = await this.loadingCtrl.create({
-      mode: 'ios'
-    });
-    this.loading.present();
-  }
-
-  hideLoading() {
-    this.loading.dismiss();
-  }
-
-  async openModal() {
+  async openModal(billId: string) {
     const modal = await this.modalCtrl.create({
       component: BillDetailComponent,
-      breakpoints: [0, 0.75],
+      componentProps: {
+        billId: billId
+      },
+      breakpoints: [0, 0.75, 0.9],
       initialBreakpoint: 0.75
     });
-    modal.present();
+    await modal.present();
+  }
+
+  goToPayment() {
+    this.router.navigate(['/payment', this.customerId]);
   }
 
   async copyCustomerId() {

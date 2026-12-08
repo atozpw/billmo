@@ -7,38 +7,100 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" color="light">
-  <div class="card">
-    <ion-input type="date" [(ngModel)]="fullDate" class="custom" aria-label="Tanggal Penerimaan"
-      placeholder="Pilih Tanggal">
-    </ion-input>
-    <ion-button class="mt-10" expand="block" mode="ios" (click)="getReports()">
-      Filter
-    </ion-button>
+<ion-content class="report-content" color="light">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-container ion-padding">
+    <div class="filter-card">
+      <div class="input-wrapper">
+        <ion-icon name="calendar-outline" class="input-icon"></ion-icon>
+        <ion-input type="date" [(ngModel)]="fullDate" class="custom" aria-label="Tanggal Penerimaan"
+          placeholder="Pilih Tanggal">
+        </ion-input>
+      </div>
+      <ion-button mode="ios" class="btn-filter" (click)="getReports()">
+        <ion-icon slot="start" name="funnel-outline"></ion-icon>
+        Filter
+      </ion-button>
+    </div>
+
+    <div class="summary-hero">
+      <div class="hero-top">
+        <span class="hero-label">Total Penerimaan</span>
+        <span class="hero-date">{{ formattedDateLabel }}</span>
+      </div>
+      @if (isLoading) {
+      <ion-skeleton-text [animated]="true" class="hero-skeleton"></ion-skeleton-text>
+      } @else {
+      <h1 class="hero-amount">Rp {{ formatNumber(trxTotalAmount) }}</h1>
+      }
+      <div class="hero-footer">
+        <div class="hero-badge">
+          <ion-icon name="receipt-outline"></ion-icon>
+          @if (isLoading) {
+          <span>Memuat data...</span>
+          } @else {
+          <span>{{ formatNumber(reports.length) }} Transaksi</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h3>Daftar Transaksi</h3>
+      @if (!isLoading && reports.length > 0) {
+      <span class="section-hint">Ketuk untuk lihat struk</span>
+      }
+    </div>
+
+    @if (isLoading) {
+    <ion-list class="report-list">
+      <ion-item *ngFor="let i of [1, 2, 3, 4]; let last = last" [lines]="last ? 'none' : ''">
+        <div slot="start" class="trx-icon">
+          <ion-icon name="receipt-outline"></ion-icon>
+        </div>
+        <ion-label>
+          <h3><ion-skeleton-text [animated]="true" style="width: 65%; height: 15px;"></ion-skeleton-text></h3>
+          <p><ion-skeleton-text [animated]="true" style="width: 35%; height: 12px; margin-top: 6px;"></ion-skeleton-text></p>
+        </ion-label>
+        <ion-label slot="end" style="max-width: 85px;">
+          <ion-skeleton-text [animated]="true" style="width: 100%; height: 15px;"></ion-skeleton-text>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+    } @else if (reports.length > 0) {
+    <ion-list class="report-list">
+      <ion-item *ngFor="let report of reports; trackBy: trackItems; index as i" button detail="true"
+        (click)="openPaymentSuccess(report.id)" [lines]="reports.length - 1 === i ? 'none' : ''">
+        <div slot="start" class="trx-icon">
+          <ion-icon name="receipt-outline"></ion-icon>
+        </div>
+        <ion-label class="trx-label">
+          <h3 class="trx-customer">{{ report.customerName }}</h3>
+          <div class="trx-meta">
+            <span class="trx-no">{{ report.customerNo }}</span>
+            <span class="trx-dot">&bull;</span>
+            <span class="trx-time">
+              <ion-icon name="time-outline"></ion-icon>
+              {{ report.trxTime }}
+            </span>
+          </div>
+        </ion-label>
+        <ion-label slot="end" class="trx-amount">
+          <strong>Rp {{ formatNumberFromString(report.trxTotal) }}</strong>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+    } @else {
+    <div class="empty-card ion-text-center">
+      <div class="empty-icon">
+        <ion-icon name="document-text-outline"></ion-icon>
+      </div>
+      <h4>Tidak Ada Transaksi</h4>
+      <p>Belum ada data penerimaan pada tanggal {{ formattedDateLabel }}.</p>
+    </div>
+    }
   </div>
-  @if (reports.length > 0) {
-  <ion-list>
-    <ion-item *ngFor="let report of reports; trackBy:trackItems; index as i"
-      [lines]="reports.length - 1 === i ? 'none' : ''">
-      <ion-label>
-        <h3>{{ report.customerNo }} &bull; {{ report.customerName }}</h3>
-        <p>{{ report.trxTime }}</p>
-      </ion-label>
-      <ion-label slot="end"><strong>{{ formatNumberFromString(report.trxTotal) }}</strong></ion-label>
-    </ion-item>
-  </ion-list>
-  <ion-list lines="none">
-    <ion-item>
-      <ion-label><strong>Total Penerimaan</strong></ion-label>
-      <ion-label slot="end" class="payment-amount ion-text-end">
-        <strong>{{ formatNumber(reports.length) }}</strong> transaksi <br>
-        <strong>{{ formatNumber(trxTotalAmount) }}</strong>
-      </ion-label>
-    </ion-item>
-  </ion-list>
-  } @else {
-  <div class="card ion-text-center">
-    <strong>Tidak ada data</strong>
-  </div>
-  }
 </ion-content>

@@ -1,18 +1,51 @@
 <ion-app>
-  <ion-split-pane contentId="main-content">
-    <ion-menu contentId="main-content" type="overlay" swipeGesture="false">
-      <ion-content>
-        <ion-list id="inbox-list">
-          <ion-list-header>Billing {{ appVersion }}</ion-list-header>
-          <ion-note>{{ clientName }}</ion-note>
-          <ion-menu-toggle auto-hide="false" *ngFor="let p of appPages; let i = index">
-            <ion-item routerDirection="root" [routerLink]="[p.url]" lines="none" detail="false"
-              routerLinkActive="selected">
-              <ion-icon aria-hidden="true" slot="start" [ios]="p.icon + '-outline'" [md]="p.icon"></ion-icon>
-              <ion-label>{{ p.title }}</ion-label>
-            </ion-item>
-          </ion-menu-toggle>
-        </ion-list>
+  <ion-split-pane contentId="main-content" [disabled]="!isAuthenticated">
+    <ion-menu contentId="main-content" type="overlay" swipeGesture="false" [disabled]="!isAuthenticated">
+      <ion-content class="sidebar-content">
+        <div class="sidebar-header">
+          <div class="brand-row">
+            <div class="brand-logo">
+              <ion-icon name="water"></ion-icon>
+            </div>
+            <div class="brand-info">
+              <div class="brand-title-row">
+                <h2>Billing Mobile</h2>
+                <span class="version-pill">{{ appVersion }}</span>
+              </div>
+              <p class="client-name">{{ clientName }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group-label">Menu Utama</p>
+          <ion-list class="nav-list" lines="none">
+            <ion-menu-toggle auto-hide="false" *ngFor="let p of mainPages">
+              <ion-item class="nav-item" routerDirection="root" [routerLink]="[p.url]" lines="none" detail="false"
+                routerLinkActive="selected">
+                <div slot="start" class="nav-icon-wrap">
+                  <ion-icon aria-hidden="true" [name]="p.icon + '-outline'"></ion-icon>
+                </div>
+                <ion-label>{{ p.title }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+          </ion-list>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group-label">Akun &amp; Perangkat</p>
+          <ion-list class="nav-list" lines="none">
+            <ion-menu-toggle auto-hide="false" *ngFor="let p of accountPages">
+              <ion-item class="nav-item" routerDirection="root" [routerLink]="[p.url]" lines="none" detail="false"
+                routerLinkActive="selected">
+                <div slot="start" class="nav-icon-wrap">
+                  <ion-icon aria-hidden="true" [name]="p.icon + '-outline'"></ion-icon>
+                </div>
+                <ion-label>{{ p.title }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+          </ion-list>
+        </div>
       </ion-content>
     </ion-menu>
     <ion-router-outlet id="main-content"></ion-router-outlet>

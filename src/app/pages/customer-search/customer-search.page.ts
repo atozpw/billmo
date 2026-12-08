@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LoadingController } from '@ionic/angular';
 import { ActivatedRoute, Router } from '@angular/router';
+import { addIcons } from 'ionicons';
+import { locationOutline, personOutline, searchOutline } from 'ionicons/icons';
 import { CustomerService } from 'src/app/services/customer.service';
 import {
   IonContent,
@@ -13,7 +14,13 @@ import {
   IonBackButton,
   IonList,
   IonItem,
-  IonLabel
+  IonLabel,
+  IonInput,
+  IonButton,
+  IonIcon,
+  IonRefresher,
+  IonRefresherContent,
+  IonSkeletonText
 } from '@ionic/angular/standalone';
 
 @Component({
@@ -22,6 +29,12 @@ import {
   styleUrls: ['./customer-search.page.scss'],
   standalone: true,
   imports: [
+    IonSkeletonText,
+    IonRefresherContent,
+    IonRefresher,
+    IonIcon,
+    IonButton,
+    IonInput,
     IonLabel,
     IonItem,
     IonList,
@@ -37,30 +50,58 @@ import {
 })
 export class CustomerSearchPage implements OnInit {
 
-  customers: any;
+  customers: any[] = [];
   search: string = '';
-  loading: any;
+  lastQuery: string = '';
+  isLoading: boolean = false;
 
   constructor(
     private router: Router,
     private activatedRoute: ActivatedRoute,
-    private loadingCtrl: LoadingController,
     private customerService: CustomerService
   ) {
+    addIcons({ locationOutline, personOutline, searchOutline });
     this.search = this.activatedRoute.snapshot.queryParamMap.get('search') || '';
+    this.lastQuery = this.search;
   }
 
   ngOnInit() {
     this.getCustomers();
   }
 
-  getCustomers() {
-    this.showLoading();
-    this.customerService.all(this.search)
-      .subscribe((response) => {
-        this.hideLoading();
-        this.customers = response.data.data;
+  onSearch() {
+    const trimmed = this.search.trim();
+    if (!trimmed) {
+      return;
+    }
+    this.search = trimmed;
+    this.lastQuery = trimmed;
+    this.getCustomers();
+  }
+
+  getCustomers(event?: any) {
+    if (!event) {
+      this.isLoading = true;
+    }
+
+    this.customerService.all(this.lastQuery)
+      .subscribe({
+        next: (response) => {
+          const data = Array.isArray(response.data?.data) ? response.data.data : [];
+          this.customers = data;
+          this.isLoading = false;
+          event?.target?.complete();
+        },
+        error: () => {
+          this.customers = [];
+          this.isLoading = false;
+          event?.target?.complete();
+        }
       });
+  }
+
+  handleRefresh(event: any) {
+    this.getCustomers(event);
   }
 
   findCustomer(id: string) {
@@ -69,17 +110,6 @@ export class CustomerSearchPage implements OnInit {
 
   trackItems(index: number, itemObject: any) {
     return itemObject.id;
-  }
-
-  async showLoading() {
-    this.loading = await this.loadingCtrl.create({
-      mode: 'ios'
-    });
-    this.loading.present();
-  }
-
-  hideLoading() {
-    this.loading.dismiss();
   }
 
 }

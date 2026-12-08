@@ -3,18 +3,22 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Device } from '@capacitor/device';
-import { ToastController, LoadingController } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  arrowBackOutline,
+  arrowForwardOutline,
+  keyOutline,
+  water
+} from 'ionicons/icons';
 import { AuthService } from 'src/app/services/auth.service';
 import { environment } from 'src/environments/environment';
 import {
   IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
   IonInput,
-  IonList,
-  IonItem,
-  IonButton
+  IonButton,
+  IonIcon,
+  ToastController,
+  LoadingController
 } from '@ionic/angular/standalone';
 
 @Component({
@@ -23,13 +27,9 @@ import {
   styleUrls: ['./register.page.scss'],
   standalone: true,
   imports: [
+    IonIcon,
     IonContent,
-    IonHeader,
-    IonTitle,
-    IonToolbar,
     IonInput,
-    IonList,
-    IonItem,
     IonButton,
     CommonModule,
     FormsModule
@@ -38,6 +38,7 @@ import {
 export class RegisterPage implements OnInit {
 
   appVersion: string = '';
+  clientName: string = environment.clientName;
 
   verificationCode: string = '';
   deviceId: string = '';
@@ -52,6 +53,12 @@ export class RegisterPage implements OnInit {
     private loadingCtrl: LoadingController,
     private authService: AuthService
   ) {
+    addIcons({
+      arrowBackOutline,
+      arrowForwardOutline,
+      keyOutline,
+      water
+    });
     this.getParamToken();
   }
 
@@ -60,20 +67,36 @@ export class RegisterPage implements OnInit {
     this.getVersion();
   }
 
-  register() {
-    this.showLoading();
+  async register() {
+    const trimmedCode = this.verificationCode.trim();
+    if (!trimmedCode) {
+      await this.presentToast('Kode verifikasi wajib diisi.');
+      return;
+    }
+
+    await this.showLoading();
     let data = {
-      verificationCode: this.verificationCode,
+      verificationCode: trimmedCode,
       deviceId: this.deviceId
     };
     this.authService.register(data, this.token)
-      .subscribe((response) => {
-        this.hideLoading();
-        this.presentToast(response.data.responseMessage);
-        if (response.status == 200) {
-          this.router.navigate(['/login']);
+      .subscribe({
+        next: async (response) => {
+          await this.hideLoading();
+          await this.presentToast(response.data?.responseMessage || 'Registrasi diproses.');
+          if (response.status == 200) {
+            this.router.navigate(['/login']);
+          }
+        },
+        error: async () => {
+          await this.hideLoading();
+          await this.presentToast('Terjadi kesalahan jaringan. Silakan coba lagi.');
         }
       });
+  }
+
+  backToLogin() {
+    this.router.navigate(['/login']);
   }
 
   getParamToken() {
@@ -98,11 +121,14 @@ export class RegisterPage implements OnInit {
     this.loading = await this.loadingCtrl.create({
       mode: 'ios'
     });
-    this.loading.present();
+    await this.loading.present();
   }
 
-  hideLoading() {
-    this.loading.dismiss();
+  async hideLoading() {
+    if (this.loading) {
+      await this.loading.dismiss();
+      this.loading = undefined;
+    }
   }
 
   getVersion() {

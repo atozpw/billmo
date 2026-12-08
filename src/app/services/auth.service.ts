@@ -22,7 +22,9 @@ export class AuthService {
     const options: HttpOptions = {
       url: url,
       headers: headers,
-      data: data
+      data: data,
+      connectTimeout: 15000,
+      readTimeout: 15000
     };
     return from(CapacitorHttp.post(options));
   }
@@ -36,25 +38,47 @@ export class AuthService {
     const options: HttpOptions = {
       url: url,
       headers: headers,
-      data: data
+      data: data,
+      connectTimeout: 15000,
+      readTimeout: 15000
     };
     return from(CapacitorHttp.post(options));
   }
 
-  async authenticated() {
-    let auth;
-    const { value } = await Preferences.get({ key: 'auth' });
-    if (value) auth = JSON.parse(value);
-    if (auth) {
-      this.token = auth.token;
-      this.isAuthenticated = true;
+  async authenticated(): Promise<boolean> {
+    if (this.isAuthenticated && this.token) {
+      return true;
     }
+
+    const { value } = await Preferences.get({ key: 'auth' });
+    if (value) {
+      try {
+        const auth = JSON.parse(value);
+        if (auth?.token) {
+          this.token = auth.token;
+          this.isAuthenticated = true;
+          return true;
+        }
+      } catch {
+        await Preferences.remove({ key: 'auth' });
+      }
+    }
+
+    this.token = '';
+    this.isAuthenticated = false;
+    return false;
   }
 
   storeAuthentication(value: any) {
     Preferences.set({ key: 'auth', value: JSON.stringify(value) });
     this.isAuthenticated = true;
     this.token = value.token;
+  }
+
+  async clearAuthentication() {
+    await Preferences.remove({ key: 'auth' });
+    this.token = '';
+    this.isAuthenticated = false;
   }
 
 }

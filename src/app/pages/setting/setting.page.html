@@ -7,11 +7,64 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" color="light">
-  <ion-list lines="none">
-    <ion-item button detail="true" (click)="bluetoothScan()">
-      <ion-label>Printer</ion-label>
-      <ion-label slot="end">{{ deviceId }}</ion-label>
-    </ion-item>
-  </ion-list>
+<ion-content class="setting-content" color="light">
+  <div class="page-container ion-padding">
+    <div class="hero-card">
+      <div class="hero-icon">
+        <ion-icon name="bluetooth-outline"></ion-icon>
+      </div>
+      <div class="hero-text">
+        <h2>Pengaturan Perangkat</h2>
+        <p>Hubungkan printer Bluetooth thermal untuk mencetak bukti pembayaran pelanggan.</p>
+      </div>
+    </div>
+
+    <div class="section-label">Printer Thermal</div>
+    <div class="printer-card">
+      <div class="printer-header">
+        <div class="printer-icon" [class.printer-icon-active]="isPrinterConfigured">
+          <ion-icon name="print-outline"></ion-icon>
+        </div>
+        <div class="printer-info">
+          <h3>Printer Bluetooth</h3>
+          <p>{{ deviceName || (isPrinterConfigured ? 'Perangkat tersimpan' : 'Belum ada printer dipilih') }}</p>
+        </div>
+        <span class="status-pill" [class.status-connected]="isPrinterConfigured">
+          {{ isPrinterConfigured ? 'Tersimpan' : 'Belum Diatur' }}
+        </span>
+      </div>
+
+      <div class="device-box">
+        <span class="device-label">Device ID</span>
+        <span class="device-value">{{ isPrinterConfigured ? deviceId : 'Not Set' }}</span>
+      </div>
+
+      <div class="printer-actions">
+        <ion-button expand="block" mode="ios" class="btn-scan" (click)="bluetoothScan()">
+          <ion-icon slot="start" name="bluetooth-outline"></ion-icon>
+          {{ isPrinterConfigured ? 'Ganti Printer' : 'Hubungkan Printer' }}
+        </ion-button>
+
+        @if (isPrinterConfigured) {
+        <ion-button expand="block" mode="ios" fill="outline" color="danger" class="btn-reset"
+          (click)="clearPrinter()">
+          <ion-icon slot="start" name="trash-outline"></ion-icon>
+          Hapus Printer
+        </ion-button>
+        }
+      </div>
+    </div>
+
+    <div class="tips-card">
+      <div class="tips-header">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <span>Panduan Koneksi</span>
+      </div>
+      <ul class="tips-list">
+        <li>Pastikan <strong>Bluetooth</strong> ponsel aktif dan printer thermal dalam keadaan menyala.</li>
+        <li>Ketuk tombol <strong>Hubungkan Printer</strong> lalu pilih perangkat printer Anda.</li>
+        <li>Setelah terhubung, printer otomatis tersimpan dan siap digunakan untuk cetak bukti bayar.</li>
+      </ul>
+    </div>
+  </div>
 </ion-content>

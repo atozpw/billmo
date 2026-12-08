@@ -7,13 +7,58 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" color="light">
-  <div class="card">
-    <ion-input type="text" [(ngModel)]="keyword" class="custom" aria-label="Nomor Pelanggan"
-      placeholder="Ketik Nomor / Nama Pelanggan" [clearInput]="true">
-    </ion-input>
-    <ion-button class="mt-10" expand="block" mode="ios" (click)="searchCustomer()">
-      Cari
-    </ion-button>
+<ion-content class="customer-content" color="light">
+  <div class="page-container ion-padding">
+    <div class="hero-card">
+      <div class="hero-icon">
+        <ion-icon name="people-outline"></ion-icon>
+      </div>
+      <div class="hero-text">
+        <h2>Cari Pelanggan</h2>
+        <p>Lihat informasi pelanggan dan rincian tagihan berdasarkan nomor SR atau nama.</p>
+      </div>
+    </div>
+
+    <div class="search-card">
+      <label class="input-label">Nomor SR / Nama Pelanggan</label>
+      <div class="input-wrapper">
+        <ion-icon name="search-outline" class="input-icon"></ion-icon>
+        <ion-input type="text" [(ngModel)]="keyword" class="custom" aria-label="Nomor atau Nama Pelanggan"
+          placeholder="Ketik Nomor / Nama Pelanggan" enterkeyhint="search" [clearInput]="true"
+          (keyup.enter)="searchCustomer()">
+        </ion-input>
+      </div>
+      <ion-button class="btn-search" expand="block" mode="ios" [disabled]="!keyword.trim()" (click)="searchCustomer()">
+        <ion-icon slot="start" name="search-outline"></ion-icon>
+        Cari Pelanggan
+      </ion-button>
+    </div>
+
+    @if (recentSearches.length > 0) {
+    <div class="section-header">
+      <h3>Pencarian Terakhir</h3>
+      <button type="button" class="clear-btn" (click)="clearRecentSearches()">
+        <ion-icon name="trash-outline"></ion-icon>
+        <span>Hapus</span>
+      </button>
+    </div>
+    <div class="recent-chips">
+      <button type="button" class="recent-chip" *ngFor="let item of recentSearches" (click)="selectRecentSearch(item)">
+        <ion-icon name="time-outline"></ion-icon>
+        <span>{{ item }}</span>
+      </button>
+    </div>
+    } @else {
+    <div class="tips-card">
+      <div class="tips-header">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <span>Tips Pencarian</span>
+      </div>
+      <ul class="tips-list">
+        <li>Masukkan <strong>Nomor Pelanggan (No. SR)</strong> untuk pencarian lebih spesifik.</li>
+        <li>Atau ketik sebagian <strong>Nama Pelanggan</strong> untuk menampilkan daftar yang cocok.</li>
+      </ul>
+    </div>
+    }
   </div>
 </ion-content>

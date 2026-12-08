@@ -1,10 +1,8 @@
 // For information on how to create your own theme, please see:
 // http://ionicframework.com/docs/theming/
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
-
 :root {
-  --ion-font-family: "Inter", sans-serif;
+  --ion-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --ion-color-grey: #8a8a90;
   --ion-color-grey-rgb: 138, 138, 144;

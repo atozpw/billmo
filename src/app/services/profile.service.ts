@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { CapacitorHttp, HttpOptions } from '@capacitor/core';
-import { from } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { HttpResponse } from '@capacitor/core';
+import { catchError, Observable, shareReplay, tap, throwError } from 'rxjs';
+import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
 
 @Injectable({
@@ -9,19 +9,39 @@ import { AuthService } from './auth.service';
 })
 export class ProfileService {
 
+  private cachedProfile$?: Observable<HttpResponse>;
+  private cachedToken: string = '';
+
   constructor(
+    private apiService: ApiService,
     private authService: AuthService
   ) { }
 
-  get() {
-    const url = `${environment.baseUrl}/v1/profile`;
-    const headers = { 'Authorization': `Bearer ${this.authService.token}` };
-    const options: HttpOptions = {
-      url: url,
-      headers: headers
-    };
-    const response = CapacitorHttp.get(options);
-    return from(response);
+  get(forceRefresh: boolean = false): Observable<HttpResponse> {
+    const currentToken = this.authService.token;
+
+    if (forceRefresh || !this.cachedProfile$ || this.cachedToken !== currentToken) {
+      this.cachedToken = currentToken;
+      this.cachedProfile$ = this.apiService.get('/v1/profile').pipe(
+        tap((response) => {
+          if (response.status !== 200) {
+            this.clearCache();
+          }
+        }),
+        catchError((error) => {
+          this.clearCache();
+          return throwError(() => error);
+        }),
+        shareReplay({ bufferSize: 1, refCount: false })
+      );
+    }
+
+    return this.cachedProfile$;
+  }
+
+  clearCache() {
+    this.cachedProfile$ = undefined;
+    this.cachedToken = '';
   }
 
 }

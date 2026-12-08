@@ -1,11 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, Optional } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { App } from '@capacitor/app';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { defineCustomElement as defineLoading } from '@ionic/core/components/ion-loading.js';
-import { defineCustomElement as defineToast } from '@ionic/core/components/ion-toast.js';
-import { defineCustomElement as defineModal } from '@ionic/core/components/ion-modal.js';
 import { AuthService } from './services/auth.service';
 import { ProfileService } from './services/profile.service';
 import { environment } from 'src/environments/environment';
@@ -14,29 +10,22 @@ import {
   IonSplitPane,
   IonMenu,
   IonContent,
+  IonFooter,
   IonList,
-  IonListHeader,
-  IonNote,
   IonMenuToggle,
   IonItem,
   IonIcon,
   IonLabel,
-  IonRouterOutlet,
-  Platform
+  IonRouterOutlet
 } from '@ionic/angular/standalone';
 import {
-  home,
-  homeOutline,
-  people,
-  peopleOutline,
-  wallet,
-  walletOutline,
-  documentText,
   documentTextOutline,
-  person,
+  homeOutline,
+  peopleOutline,
   personOutline,
-  settings,
-  settingsOutline
+  settingsOutline,
+  walletOutline,
+  water
 } from 'ionicons/icons';
 
 @Component({
@@ -52,9 +41,8 @@ import {
     IonSplitPane,
     IonMenu,
     IonContent,
+    IonFooter,
     IonList,
-    IonListHeader,
-    IonNote,
     IonMenuToggle,
     IonItem,
     IonIcon,
@@ -67,64 +55,48 @@ export class AppComponent {
   clientName: string = '';
   appVersion: string = '';
 
-  public appPages = [
+  public mainPages = [
     { title: 'Beranda', url: '/home', icon: 'home' },
     { title: 'Info Pelanggan', url: '/customer', icon: 'people' },
     { title: 'Pembayaran', url: '/payment', icon: 'wallet' },
     { title: 'Penerimaan', url: '/report', icon: 'document-text' },
+  ];
+
+  public accountPages = [
     { title: 'Akun Saya', url: '/account', icon: 'person' },
     { title: 'Pengaturan', url: '/setting', icon: 'settings' },
   ];
 
   constructor(
-    private router: Router,
     private authService: AuthService,
-    private profileService: ProfileService,
-    private platform: Platform,
-    @Optional() private routerOutlet?: IonRouterOutlet
+    private profileService: ProfileService
   ) {
-    defineLoading();
-    defineToast();
-    defineModal();
-
     addIcons({
-      home,
-      homeOutline,
-      people,
-      peopleOutline,
-      wallet,
-      walletOutline,
-      documentText,
       documentTextOutline,
-      person,
+      homeOutline,
+      peopleOutline,
       personOutline,
-      settings,
-      settingsOutline
+      settingsOutline,
+      walletOutline,
+      water
     });
 
-    // this.backButtonInit();
     this.checkSession();
     this.getEnvironment();
   }
 
-  async checkSession() {
-    await this.authService.authenticated();
-    this.profileService.get()
-      .subscribe((response) => {
-        if (response.status == 401) {
-          this.authService.isAuthenticated = false;
-          this.router.navigate(['/login']);
-        }
-      });
+  get isAuthenticated(): boolean {
+    return this.authService.isAuthenticated;
   }
 
-  // backButtonInit() {
-  //   this.platform.backButton.subscribeWithPriority(-1, () => {
-  //     if (!this.routerOutlet?.canGoBack()) {
-  //       App.exitApp();
-  //     }
-  //   });
-  // }
+  async checkSession() {
+    const isLoggedIn = await this.authService.authenticated();
+    if (!isLoggedIn) {
+      return;
+    }
+
+    this.profileService.get().subscribe();
+  }
 
   getEnvironment() {
     this.clientName = environment.clientName;

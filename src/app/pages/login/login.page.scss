@@ -1,39 +1,87 @@
-ion-input.custom {
-  --background: #f6f8fc;
-  --padding-bottom: 10px;
-  --padding-end: 15px;
-  --padding-start: 15px;
-  --padding-top: 10px;
-  --border-radius: 10px;
+.login-content {
+  --background: #ffffff;
 }
 
-ion-item {
-  --padding-bottom: 5px;
+.login-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(48px + var(--ion-safe-area-top, 0px)) 24px calc(24px + var(--ion-safe-area-bottom, 0px)) 24px;
+  max-width: 440px;
+  margin: 0 auto;
 }
 
-ion-button {
-  --background: #3ea6e1;
-  --background-hover: #2b97d5;
-  --background-activated: #2b97d5;
-  --background-focused: #2b97d5;
-  --border-radius: 10px;
-  margin-left: 0;
-  margin-right: 0;
+.login-main {
+  margin-top: auto;
+  margin-bottom: auto;
+  padding: 12px 0 28px 0;
 }
 
-h2 {
+.form-group {
+  margin-bottom: 18px;
+}
+
+.field-label {
+  display: block;
+  font-size: 13px;
   font-weight: 600;
+  color: #334155;
+  margin-bottom: 8px;
 }
 
-.container {
-  position: absolute;
-  top: 35%;
-  width: 100%;
-  padding-left: 20px;
-  padding-right: 20px;
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0 14px;
+  height: 52px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: #3ea6e1;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(62, 166, 225, 0.14);
+  }
 }
 
-.button-container {
-  padding-left: 16px;
-  padding-right: 16px;
+.input-icon {
+  font-size: 19px;
+  color: #94a3b8;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+.input-wrapper:focus-within .input-icon {
+  color: #00205c;
+}
+
+ion-input.custom {
+  --background: transparent;
+  --padding-bottom: 0;
+  --padding-end: 4px;
+  --padding-start: 0;
+  --padding-top: 0;
+  font-size: 14.5px;
+  color: #0f172a;
+}
+
+.btn-login {
+  --background: #00205c;
+  --background-hover: #0a2d73;
+  --background-activated: #0a2d73;
+  --background-focused: #0a2d73;
+  --border-radius: 14px;
+  --box-shadow: 0 8px 18px rgba(0, 32, 92, 0.2);
+  margin: 26px 0 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  height: 52px;
+}
+
+.login-footer {
+  text-align: center;
+  padding-top: 12px;
 }
