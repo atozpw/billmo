@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { SplashScreen } from '@capacitor/splash-screen';
 import { addIcons } from 'ionicons';
 import { AuthService } from './services/auth.service';
 import { ProfileService } from './services/profile.service';
@@ -16,7 +17,8 @@ import {
   IonItem,
   IonIcon,
   IonLabel,
-  IonRouterOutlet
+  IonRouterOutlet,
+  Platform
 } from '@ionic/angular/standalone';
 import {
   documentTextOutline,
@@ -68,6 +70,7 @@ export class AppComponent {
   ];
 
   constructor(
+    private platform: Platform,
     private authService: AuthService,
     private profileService: ProfileService
   ) {
@@ -81,7 +84,7 @@ export class AppComponent {
       water
     });
 
-    this.checkSession();
+    this.initializeApp();
     this.getEnvironment();
   }
 
@@ -89,13 +92,16 @@ export class AppComponent {
     return this.authService.isAuthenticated;
   }
 
-  async checkSession() {
-    const isLoggedIn = await this.authService.authenticated();
-    if (!isLoggedIn) {
-      return;
+  async initializeApp() {
+    try {
+      await this.platform.ready();
+      const isLoggedIn = await this.authService.authenticated();
+      if (isLoggedIn) {
+        this.profileService.get().subscribe();
+      }
+    } finally {
+      await SplashScreen.hide();
     }
-
-    this.profileService.get().subscribe();
   }
 
   getEnvironment() {
