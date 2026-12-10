@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { SplashScreen } from '@capacitor/splash-screen';
 import { addIcons } from 'ionicons';
 import { AuthService } from './services/auth.service';
 import { ProfileService } from './services/profile.service';
@@ -93,14 +92,10 @@ export class AppComponent {
   }
 
   async initializeApp() {
-    try {
-      await this.platform.ready();
-      const isLoggedIn = await this.authService.authenticated();
-      if (isLoggedIn) {
-        this.profileService.get().subscribe();
-      }
-    } finally {
-      await SplashScreen.hide();
+    await this.platform.ready();
+    const isLoggedIn = await this.authService.authenticated();
+    if (isLoggedIn) {
+      this.profileService.get().subscribe();
     }
   }
 

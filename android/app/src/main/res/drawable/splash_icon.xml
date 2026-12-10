@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+
+    <!-- Rounded square app badge (132x132 centered at 144,144; rx=32 -> fits inside 160dp safe circle) -->
+    <path android:pathData="M110,78 L178,78 C195.67,78 210,92.33 210,110 L210,178 C210,195.67 195.67,210 178,210 L110,210 C92.33,210 78,195.67 78,178 L78,110 C78,92.33 92.33,78 110,78 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="78"
+                android:startY="78"
+                android:endX="210"
+                android:endY="210">
+                <item android:color="#FF001B4D" android:offset="0.0" />
+                <item android:color="#FF002B75" android:offset="0.52" />
+                <item android:color="#FF2B95D6" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle inner border highlight -->
+    <path
+        android:pathData="M110,79.5 L178,79.5 C194.84,79.5 208.5,93.16 208.5,110 L208.5,178 C208.5,194.84 194.84,208.5 178,208.5 L110,208.5 C93.16,208.5 79.5,194.84 79.5,178 L79.5,110 C79.5,93.16 93.16,79.5 110,79.5 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#33FFFFFF"
+        android:strokeWidth="1.5" />
+
+    <!-- Centered Billing Mobile water droplet emblem (exact 1024-unit paths scaled to 0.165) -->
+    <group
+        android:translateX="144"
+        android:translateY="144"
+        android:scaleX="0.165"
+        android:scaleY="0.165">
+        <group
+            android:translateX="-512"
+            android:translateY="-512">
+
+            <!-- Main white water droplet -->
+            <path android:pathData="M512,248 C512,248 696,446 696,576 C696,678.7 613.6,762 512,762 C410.4,762 328,678.7 328,576 C328,446 512,248 512,248 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="400"
+                        android:startY="280"
+                        android:endX="630"
+                        android:endY="740">
+                        <item android:color="#FFFFFFFF" android:offset="0.0" />
+                        <item android:color="#FFE8F4FD" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+
+            <!-- Inner flowing azure wave -->
+            <path android:pathData="M358,588 C398,552 456,552 512,584 C568,616 622,612 666,576 C666,664 597,732 512,732 C427,732 358,666 358,588 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="358"
+                        android:startY="552"
+                        android:endX="666"
+                        android:endY="732">
+                        <item android:color="#FF3EA6E1" android:offset="0.0" />
+                        <item android:color="#FF0D47A1" android:offset="1.0" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+
+            <!-- Crisp highlight arc -->
+            <path
+                android:pathData="M404,548 C408,486 448,414 494,352"
+                android:fillColor="#00000000"
+                android:strokeColor="#D9FFFFFF"
+                android:strokeWidth="22"
+                android:strokeLineCap="round" />
+
+            <!-- Billing receipt line 1 (x:444..580, y:636..654, r=9) -->
+            <path
+                android:pathData="M453,636 L571,636 C575.97,636 580,640.03 580,645 C580,649.97 575.97,654 571,654 L453,654 C448.03,654 444,649.97 444,645 C444,640.03 448.03,636 453,636 Z"
+                android:fillColor="#EBFFFFFF" />
+
+            <!-- Billing receipt line 2 (x:468..556, y:672..688, r=8) -->
+            <path
+                android:pathData="M476,672 L548,672 C552.42,672 556,675.58 556,680 C556,684.42 552.42,688 548,688 L476,688 C471.58,688 468,684.42 468,680 C468,675.58 471.58,672 476,672 Z"
+                android:fillColor="#B8FFFFFF" />
+
+        </group>
+    </group>
+
+</vector>
