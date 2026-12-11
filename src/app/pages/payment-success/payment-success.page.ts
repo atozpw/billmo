@@ -15,6 +15,9 @@ import {
   IonIcon,
   IonModal,
   IonInput,
+  IonSegment,
+  IonSegmentButton,
+  IonLabel,
   IonSkeletonText,
   AlertController,
   LoadingController,
@@ -32,6 +35,9 @@ import { environment } from 'src/environments/environment';
     IonIcon,
     IonFooter,
     IonInput,
+    IonSegment,
+    IonSegmentButton,
+    IonLabel,
     IonModal,
     IonContent,
     IonButton,
@@ -54,6 +60,7 @@ export class PaymentSuccessPage implements OnInit {
 
   paymentId: string = '';
   whatsappNumber: string = '';
+  whatsappFormat: 'jpg' | 'pdf' = 'jpg';
 
   isPrinting: boolean = false;
   isSending: boolean = false;
@@ -286,7 +293,8 @@ export class PaymentSuccessPage implements OnInit {
 
     const data = {
       number: trimmedNumber,
-      trxId: this.paymentId
+      trxId: this.paymentId,
+      format: this.whatsappFormat
     };
 
     this.receiptService.send(data)

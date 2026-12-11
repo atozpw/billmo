@@ -333,6 +333,33 @@ ion-button {
   margin-bottom: 14px;
 }
 
+.modal-format-wrap {
+  margin-bottom: 16px;
+}
+
+.modal-field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+ion-segment.format-segment {
+  --background: #f3f5f9;
+  border-radius: 10px;
+  padding: 3px;
+
+  ion-segment-button {
+    --border-radius: 8px;
+    --indicator-color: #ffffff;
+    --color: #6b7280;
+    --color-checked: #00205c;
+    font-weight: 600;
+    min-height: 36px;
+  }
+}
+
 ion-input.custom {
   --background: #f6f8fc;
   --padding-bottom: 12px;

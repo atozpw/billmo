@@ -97,16 +97,27 @@
     </div>
   </div>
 
-  <ion-modal #modal trigger="openModalWhatsapp" [initialBreakpoint]="0.45" [breakpoints]="[0, 0.45, 0.7]">
+  <ion-modal #modal trigger="openModalWhatsapp" [initialBreakpoint]="0.55" [breakpoints]="[0, 0.55, 0.75]">
     <ng-template>
       <ion-content class="ion-padding modal-content">
         <div class="modal-header">
           <h3>Kirim Bukti Bayar</h3>
-          <p>Masukkan nomor WhatsApp tujuan untuk mengirim bukti pembayaran.</p>
+          <p>Masukkan nomor WhatsApp tujuan dan pilih format bukti pembayaran.</p>
         </div>
         <div class="modal-input-wrap">
           <ion-input type="tel" inputmode="tel" [(ngModel)]="whatsappNumber" class="custom" aria-label="Nomor WhatsApp"
             placeholder="Ketik Nomor WhatsApp" [clearInput]="true"></ion-input>
+        </div>
+        <div class="modal-format-wrap">
+          <span class="modal-field-label">Format Bukti Bayar</span>
+          <ion-segment mode="ios" [(ngModel)]="whatsappFormat" class="format-segment" aria-label="Format Bukti Bayar">
+            <ion-segment-button value="jpg">
+              <ion-label>JPG</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="pdf">
+              <ion-label>PDF</ion-label>
+            </ion-segment-button>
+          </ion-segment>
         </div>
         <ion-button expand="block" mode="ios" class="btn-whatsapp" [disabled]="isSending || !whatsappNumber.trim()"
           (click)="buttonSendReceipt()">
